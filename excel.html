@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحميل ملفات Excel - دفتر النقيط</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0066cc 0%, #002060 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 24px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .header-icon:hover {
+            background: #222;
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .app-icon-wrapper {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .app-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            text-align: center;
+            color: #002060;
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .download-card {
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05), rgba(40, 167, 69, 0.05));
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .download-card:hover::before {
+            left: 100%;
+        }
+
+        .download-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 102, 204, 0.3);
+            border-color: #0066cc;
+        }
+
+        .download-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .download-card:hover .download-icon {
+            animation: none;
+            transform: scale(1.1);
+        }
+
+        .download-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0066cc;
+            margin-bottom: 8px;
+        }
+
+        .download-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #0066cc, #28a745);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 102, 204, 0.5);
+        }
+
+        .info-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 15px;
+            padding: 25px;
+            border-right: 4px solid #667eea;
+        }
+
+        .info-section h3 {
+            color: #002060;
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .info-section ul {
+            list-style: none;
+            padding-right: 0;
+            margin-top: 15px;
+        }
+
+        .info-section li {
+            padding: 8px 0;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section li::before {
+            content: "✓";
+            color: #28a745;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9998;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-overlay.active {
+            display: block;
+        }
+
+        .ad-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            overflow: hidden;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        .ad-modal.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -60%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 35px;
+            height: 35px;
+            background: #ff4444;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(255, 68, 68, 0.4);
+        }
+
+        .close-btn:hover {
+            background: #cc0000;
+            transform: scale(1.1);
+        }
+
+        .ad-header {
+            background: linear-gradient(135deg, #0066cc, #28a745);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .ad-image-container {
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .ad-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .ad-image-container:hover .ad-image {
+            transform: scale(1.05);
+        }
+
+        .ad-footer {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .ad-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .ad-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 12px 15px;
+            }
+            
+            .header-title {
+                font-size: 16px;
+            }
+            
+            .header-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 20px;
+            }
+            
+            .app-icon-wrapper {
+                width: 38px;
+                height: 38px;
+            }
+
+            .container {
+                margin: 15px;
+                padding: 25px 20px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .page-subtitle {
+                font-size: 14px;
+            }
+
+            .download-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .download-card {
+                padding: 20px;
+            }
+
+            .download-icon {
+                font-size: 50px;
+            }
+
+            .download-title {
+                font-size: 18px;
+            }
+
+            .ad-modal {
+                width: 95%;
+            }
+
+            .ad-header {
+                font-size: 18px;
+                padding: 15px;
+            }
+
+            .ad-image-container {
+                height: 250px;
+            }
+
+            .ad-btn {
+                font-size: 16px;
+                padding: 12px 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-title {
+                font-size: 14px;
+            }
+            
+            .header-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 18px;
+            }
+            
+            .app-icon-wrapper {
+                width: 33px;
+                height: 33px;
+            }
+
+            .page-title {
+                font-size: 20px;
+            }
+
+            .info-section {
+                padding: 20px;
+            }
+
+            .ad-header {
+                font-size: 16px;
+            }
+
+            .ad-image-container {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-icon" onclick="goToHome()" title="الرئيسية">
+            ←
+        </div>
+        <div class="header-title">تحميل ملفات Excel</div>
+        <div class="app-icon-wrapper">
+            <img src="icon.png" alt="دفتر النقيط" class="app-icon" onerror="this.style.display='none'; this.parentElement.innerHTML='📊'">
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">📥 تحميل نماذج Excel</h1>
+        <p class="page-subtitle">اختر النموذج المناسب لاحتياجاتك وقم بتحميله</p>
+
+        <div class="download-grid">
+            <div class="download-card" onclick="showAdModal('https://app.box.com/s/ndpk2scld9l9ii6nmpkeijia02b217q4')">
+                <div class="download-icon">📗</div>
+                <div class="download-title">النموذج الأول</div>
+                <div class="download-description">نموذج بسيط لإدخال النقط</div>
+                <button class="download-btn">تحميل الملف</button>
+            </div>
+
+            <div class="download-card" onclick="showAdModal('https://app.box.com/s/cvt0b3bhh1zpl3k5h1dxmlnrok03hcg5')">
+                <div class="download-icon">📘</div>
+                <div class="download-title">النموذج الثاني</div>
+                <div class="download-description">نموذج : فرضين + وزن نقطة الانشطة 25%</div>
+                <button class="download-btn">تحميل الملف</button>
+            </div>
+
+            <div class="download-card" onclick="showAdModal('https://app.box.com/s/2rqj91k1eujr7ugemu043nqqbt7zr5h6')">
+                <div class="download-icon">📙</div>
+                <div class="download-title">النموذج الثالث</div>
+                <div class="download-description">نموذج : 3 فروض +وزن نقطة الانشطة 25%</div>
+                <button class="download-btn">تحميل الملف</button>
+            </div>
+
+            <div class="download-card" onclick="showAdModal('https://app.box.com/s/fot4dwxd4zvictfl8wz0v5z37soav9ba')">
+                <div class="download-icon">📕</div>
+                <div class="download-title">النموذج الرابع</div>
+                <div class="download-description">نموذج : 2فروض +وزن نقطة الانشطة 33%</div>
+                <button class="download-btn">تحميل الملف</button>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>📌 معلومات مهمة</h3>
+            <p>
+                <strong>كيفية الاستخدام:</strong>
+            </p>
+            <ul>
+                <li>قم بتحميل النموذج المناسب لاحتياجاتك</li>
+                <li>املأ البيانات في ملف Excel (الأسماء، النقط، الملاحظات)</li>
+                <li>احفظ الملف على جهازك</li>
+                <li>ارجع إلى التطبيق واختر "الاشتغال على الحاسوب"</li>
+                <li>ارفع ملف Excel لمعالجته وتصديره</li>
+            </ul>
+            <p style="margin-top: 15px;">
+                <strong>ملاحظة:</strong> تأكد من عدم تغيير أسماء الأعمدة أو تنسيق الملف الأساسي حتى يعمل التطبيق بشكل صحيح.
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeAdModal()"></div>
+
+    <!-- Ad Modal -->
+    <div class="ad-modal" id="adModal">
+        <button class="close-btn" onclick="closeAdModal()">✕</button>
+        <div class="ad-header">
+            شارك معنا و استمتع بالألعاب المجانية
+        </div>
+        <div class="ad-image-container" onclick="goToGame()">
+            <img src="game2.png" alt="ألعاب مجانية" class="ad-image" onerror="this.src='https://via.placeholder.com/500x300/667eea/ffffff?text=العاب+مجانية'">
+        </div>
+        <div class="ad-footer">
+            <a href="https://play2466.gamereo.com/start" class="ad-btn" target="_blank">
+                🎮 ابدأ اللعب الآن
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let pendingDownloadUrl = '';
+
+        function goToHome() {
+            window.history.back();
+        }
+
+        function showAdModal(downloadUrl) {
+            pendingDownloadUrl = downloadUrl;
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('adModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAdModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.getElementById('adModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            // فتح رابط التحميل بعد إغلاق النافذة
+            if (pendingDownloadUrl) {
+                setTimeout(() => {
+                    window.open(pendingDownloadUrl, '_blank');
+                    showNotification('جاري فتح رابط التحميل...');
+                    pendingDownloadUrl = '';
+                }, 300);
+            }
+        }
+
+        function goToGame() {
+            window.open('https://play2466.gamereo.com/start', '_blank');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background: linear-gradient(135deg, #0066cc, #28a745);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 10001;
+                animation: slideIn 0.3s ease-out;
+                font-weight: bold;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        // إضافة animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
